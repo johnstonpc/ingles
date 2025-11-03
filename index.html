@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Desafio das 1000 Palavras em Inglês - Modo Escuro</title>
+    <title>Desafio das 1000 Palavras em Inglês - Corrigido</title>
     <style>
         /* --- ESTILOS CSS (DARK MODE) --- */
         :root {
             --bg-primary: #121212;
             --bg-secondary: #1f1f1f;
             --text-color: #e0e0e0;
-            --accent-color: #81c784; /* Verde claro para destaque */
+            --accent-color: #81c784;
+            /* Verde claro para destaque */
             --accent-dark: #4caf50;
             --error-color: #e57373;
             --shadow-color: rgba(255, 255, 255, 0.1);
@@ -22,7 +24,7 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background-color: var(--bg-primary); 
+            background-color: var(--bg-primary);
             margin: 0;
             color: var(--text-color);
         }
@@ -47,9 +49,9 @@
             margin-bottom: 25px;
             padding: 20px;
             cursor: pointer;
-            background-color: #388e3c; /* Verde escuro */
+            background-color: #388e3c;
             border-radius: 10px;
-            color: #ffffff; 
+            color: #ffffff;
             transition: transform 0.2s, background-color 0.2s;
             text-transform: uppercase;
             border: 1px solid var(--accent-dark);
@@ -84,7 +86,7 @@
             background-color: #2e2e2e;
             transform: translateY(-2px);
         }
-        
+
         /* Estilos de feedback */
         .correct {
             background-color: var(--accent-dark) !important;
@@ -106,7 +108,7 @@
             min-height: 25px;
             color: var(--text-color);
         }
-        
+
         #progress {
             margin-top: 15px;
             font-size: 1em;
@@ -114,28 +116,37 @@
             display: flex;
             justify-content: space-between;
         }
-        
+
         @keyframes pulse-correct {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
         }
     </style>
 </head>
+
 <body>
 
     <div class="container">
         <h1>1000 Palavras Challenge 🧠</h1>
-        
+
         <div id="progress">
             <span>Progresso: 0 / 1000</span>
             <span id="error-count">Erros Pendentes: 0</span>
         </div>
-        
+
         <div id="word-display" onclick="speakWord()">Carregando...</div>
 
         <div class="options-grid" id="options-container">
-            </div>
+        </div>
 
         <div id="message"></div>
     </div>
@@ -143,11 +154,14 @@
     <script>
         // --- VARIÁVEIS DE ESTADO ---
         let palavrasNovas = [];
+        // Cada erro armazena {palavra: objeto, gap: 0}
         let errosRegistrados = [];
         let palavraAtual = null;
-        let palavrasAprendidas = 0; 
-        let audioInterval = null; // Variável para controlar o loop de áudio!
-        
+        let audioInterval = null;
+
+        // Intervalo mínimo de palavras entre o erro e a repetição
+        const MIN_GAP_PARA_REVISAO = 10;
+
         // Elementos DOM
         const wordDisplay = document.getElementById('word-display');
         const optionsContainer = document.getElementById('options-container');
@@ -155,10 +169,8 @@
         const progressElement = document.getElementById('progress').children[0];
         const errorCountElement = document.getElementById('error-count');
 
-        // --- 1. FONTE DE DADOS: 1000 PALAVRAS FORMATADAS ---
-        // (Usei a lista completa que eu forneci na resposta anterior, mas a reduzi aqui
-        // para garantir que o código seja aceito pelo chat. Você deve manter a lista COMPLETA
-        // que eu te dei na resposta anterior no seu arquivo local!)
+        // --- 1. FONTE DE DADOS: LISTA REDUZIDA PARA TESTE ---
+        // COLE SUA LISTA COMPLETA AQUI!
         const vocabularioCompleto = [
             { ingles: "the", portugues: "o, a, os, as" },
             { ingles: "of", portugues: "de" },
@@ -1162,7 +1174,7 @@
             { ingles: "dessert", portugues: "sobremesa" }
         ];
 
-        // --- 3. FUNÇÕES DE UTILIDADE ---
+        // --- FUNÇÕES DE UTILIDADE ---
         function shuffleArray(array) {
             for (let i = array.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -1171,75 +1183,98 @@
             return array;
         }
 
-        // NOVO: Função para parar o loop de áudio
         function stopAudioLoop() {
             if (audioInterval) {
                 clearInterval(audioInterval);
                 audioInterval = null;
             }
-            // Para qualquer fala em andamento imediatamente
             if ('speechSynthesis' in window) {
                 speechSynthesis.cancel();
             }
         }
-        
-        // NOVO: Função que toca o áudio e configura o loop
+
         function speakWord() {
             if (!palavraAtual || !('speechSynthesis' in window)) return;
-            
-            // Cria a fala
+
             const utterance = new SpeechSynthesisUtterance(palavraAtual.ingles);
-            utterance.lang = 'en-US'; 
-            utterance.rate = 0.9; 
-            
-            // Para qualquer áudio em loop antes de iniciar o novo
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+
             stopAudioLoop();
 
-            // Configura o loop (a cada 2 segundos)
             audioInterval = setInterval(() => {
                 speechSynthesis.speak(utterance);
-            }, 4000); 
+            }, 4000);
 
-            // Toca a primeira vez imediatamente
             speechSynthesis.speak(utterance);
         }
 
-        // --- 4. LÓGICA CENTRAL DO JOGO ---
+        // --- LÓGICA CENTRAL DO JOGO CORRIGIDA ---
 
         function pickNewWord() {
-            stopAudioLoop(); // Garante que o loop anterior parou
+            stopAudioLoop();
             optionsContainer.innerHTML = "";
             messageElement.textContent = "";
 
-            if (errosRegistrados.length > 0) {
-                palavraAtual = errosRegistrados.shift(); 
-                wordDisplay.textContent = palavraAtual.ingles + " (REVISÃO)";
+            let palavraParaMostrar = null;
+
+            // 1. Incrementa o GAP para TODAS as palavras em repetição (A CADA NOVA RODADA)
+            errosRegistrados = errosRegistrados.map(item => ({
+                ...item,
+                gap: item.gap + 1
+            }));
+
+            // 2. Tenta encontrar uma palavra para revisar que já cumpriu o intervalo
+            const indiceRevisar = errosRegistrados.findIndex(item => item.gap >= MIN_GAP_PARA_REVISAO);
+
+            if (indiceRevisar !== -1) {
+                // Seleciona e remove a palavra da lista de erros
+                palavraParaMostrar = errosRegistrados[indiceRevisar].palavra;
+                errosRegistrados.splice(indiceRevisar, 1);
+                wordDisplay.textContent = palavraParaMostrar.ingles + " (REVISÃO)";
             } else if (palavrasNovas.length > 0) {
-                palavraAtual = palavrasNovas.shift(); 
-                wordDisplay.textContent = palavraAtual.ingles;
+                // 3. Se não houver repetição "pronta", mostra a próxima palavra nova
+                palavraParaMostrar = palavrasNovas.shift();
+                wordDisplay.textContent = palavraParaMostrar.ingles;
+            } else if (errosRegistrados.length > 0) {
+                // 4. Caso extremo: Não há palavras novas E as palavras de erro ainda não atingiram o GAP
+                // Neste caso, forçamos a repetição da que tem o maior GAP (ou a primeira)
+                palavraParaMostrar = errosRegistrados.shift().palavra;
+                wordDisplay.textContent = palavraParaMostrar.ingles + " (REVISÃO FORÇADA)";
             } else {
+                // 5. Fim do jogo
                 wordDisplay.textContent = "🏆 Desafio Concluído! 🏆";
                 updateProgress(true);
                 return;
             }
-            
+
+            palavraAtual = palavraParaMostrar;
+
             renderQuestion();
             updateProgress();
-            speakWord(); // Inicia o novo loop de áudio!
+            speakWord();
         }
 
         function generateOptions() {
             const opcoes = [];
             opcoes.push({ texto: palavraAtual.portugues, isCorrect: true });
 
+            // Busca por palavras que não são a atual para usar como distratores
             const palavrasExcetoAtual = vocabularioCompleto.filter(p => p.ingles !== palavraAtual.ingles);
-            
+
+            // Se houver menos que 3 distratores disponíveis, pega o que puder
             const distratores = shuffleArray(palavrasExcetoAtual).slice(0, 3);
-            
+
             distratores.forEach(d => {
+                // Pega apenas a primeira tradução para simplificar
                 const traducao = d.portugues.split(',')[0].trim();
                 opcoes.push({ texto: traducao, isCorrect: false });
             });
+
+            // Se o total de opções for menor que 4, preenche com texto genérico (caso a lista seja muito pequena)
+            while (opcoes.length < 4) {
+                opcoes.push({ texto: `Opção Falsa ${opcoes.length + 1}`, isCorrect: false });
+            }
 
             return shuffleArray(opcoes);
         }
@@ -1258,7 +1293,7 @@
         }
 
         function handleAnswer(event) {
-            stopAudioLoop(); // Para o áudio quando a resposta é dada!
+            stopAudioLoop();
             const selectedButton = event.target;
             const isCorrect = selectedButton.dataset.isCorrect === 'true';
 
@@ -1267,47 +1302,57 @@
             if (isCorrect) {
                 selectedButton.classList.add('correct');
                 messageElement.textContent = "Correto! ✅ Próxima palavra em breve.";
-                palavrasAprendidas++; 
-                
-                setTimeout(pickNewWord, 1500); 
+
+                setTimeout(pickNewWord, 1500);
 
             } else {
                 selectedButton.classList.add('incorrect');
-                messageElement.textContent = "Ops! A correta está destacada. Será repetida para fixar! ❌";
-                
-                errosRegistrados.push(palavraAtual); // Adiciona para repetição
-                
+                messageElement.textContent = `Ops! Será revisada em ${MIN_GAP_PARA_REVISAO} palavras! ❌`;
+
+                // Adiciona a palavra para repetição, com GAP inicial 0
+                errosRegistrados.push({
+                    palavra: palavraAtual,
+                    gap: 0
+                });
+
                 const correctButton = Array.from(optionsContainer.children).find(btn => btn.dataset.isCorrect === 'true');
                 if (correctButton) {
                     correctButton.classList.add('correct');
                 }
 
-                setTimeout(pickNewWord, 3000); 
+                // Avança para a próxima palavra (o intervalo fará o resto)
+                setTimeout(pickNewWord, 3000);
             }
-            
-            updateProgress(); 
+
+            updateProgress();
         }
-        
+
         function updateProgress(isFinished = false) {
-            const totalFeito = vocabularioCompleto.length - palavrasNovas.length;
             const totalPalavras = vocabularioCompleto.length;
-            
+            const palavrasTestadas = totalPalavras - palavrasNovas.length;
+
             if (isFinished) {
                 progressElement.textContent = `Progresso: ${totalPalavras} / ${totalPalavras}`;
             } else {
-                progressElement.textContent = `Progresso: ${totalFeito} / ${totalPalavras}`;
+                // A exibição de progresso agora é baseada nas palavras que JÁ FORAM APRESENTADAS
+                progressElement.textContent = `Progresso: ${palavrasTestadas} / ${totalPalavras}`;
             }
+
             errorCountElement.textContent = `Erros Pendentes: ${errosRegistrados.length}`;
         }
 
         // --- 5. INICIALIZAÇÃO ---
         window.onload = () => {
-            // Certifique-se de que a lista de 1000 palavras está completa aqui!
-            palavrasNovas = shuffleArray([...vocabularioCompleto]); 
+            // Se a lista é muito pequena, duplica para fins de teste
+            if (vocabularioCompleto.length < MIN_GAP_PARA_REVISAO + 5) {
+                console.warn("AVISO: A lista de palavras é pequena. Adicione mais para testar o GAP corretamente.");
+            }
+            palavrasNovas = shuffleArray([...vocabularioCompleto]);
             pickNewWord();
         };
 
     </script>
 
 </body>
+
 </html>
